@@ -1,49 +1,63 @@
+import { selectUser, selectUserError } from '@selectors';
 import { ProfileUI } from '@ui-pages';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 
+import { updateUser } from '@services/slices/userSlice';
+import { useDispatch, useSelector } from '@services/store';
+
 export const Profile = (): React.JSX.Element => {
-  /** TODO: Взять переменную из стора */
-  const user = {
-    name: '',
-    email: '',
-  };
+  const dispatch = useDispatch();
+  const user = useSelector(selectUser);
+  const error = useSelector(selectUserError);
 
   const [formValue, setFormValue] = useState({
-    name: user.name,
-    email: user.email,
+    name: user?.name ?? '',
+    email: user?.email ?? '',
     password: '',
   });
 
   useEffect(() => {
-    setFormValue((prevState) => ({
-      ...prevState,
-      name: user?.name || '',
-      email: user?.email || '',
+    setFormValue((previous) => ({
+      ...previous,
+      name: user?.name ?? '',
+      email: user?.email ?? '',
     }));
   }, [user]);
 
   const isFormChanged =
     formValue.name !== user?.name ||
     formValue.email !== user?.email ||
-    !!formValue.password;
+    Boolean(formValue.password);
 
-  const handleSubmit = (e: SyntheticEvent): void => {
-    e.preventDefault();
+  const handleSubmit = (event: SyntheticEvent): void => {
+    event.preventDefault();
+    const updateData: { name: string; email: string; password?: string } = {
+      name: formValue.name,
+      email: formValue.email,
+    };
+    if (formValue.password) updateData.password = formValue.password;
+
+    void dispatch(updateUser(updateData))
+      .unwrap()
+      .then(() => {
+        setFormValue((previous) => ({ ...previous, password: '' }));
+      })
+      .catch(() => undefined);
   };
 
-  const handleCancel = (e: SyntheticEvent): void => {
-    e.preventDefault();
+  const handleCancel = (event: SyntheticEvent): void => {
+    event.preventDefault();
     setFormValue({
-      name: user.name,
-      email: user.email,
+      name: user?.name ?? '',
+      email: user?.email ?? '',
       password: '',
     });
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setFormValue((prevState) => ({
-      ...prevState,
-      [e.target.name]: e.target.value,
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    setFormValue((previous) => ({
+      ...previous,
+      [event.target.name]: event.target.value,
     }));
   };
 
@@ -54,6 +68,7 @@ export const Profile = (): React.JSX.Element => {
       handleCancel={handleCancel}
       handleSubmit={handleSubmit}
       handleInputChange={handleInputChange}
+      updateUserError={error ?? undefined}
     />
   );
 };
