@@ -5,12 +5,14 @@ import { type SyntheticEvent, useEffect, useState } from 'react';
 import { updateUser } from '@services/slices/userSlice';
 import { useDispatch, useSelector } from '@services/store';
 
+import type { TRegisterData } from '@api';
+
 export const Profile = (): React.JSX.Element => {
   const dispatch = useDispatch();
   const user = useSelector(selectUser);
   const error = useSelector(selectUserError);
 
-  const [formValue, setFormValue] = useState({
+  const [formValue, setFormValue] = useState<TRegisterData>({
     name: user?.name ?? '',
     email: user?.email ?? '',
     password: '',
@@ -31,10 +33,12 @@ export const Profile = (): React.JSX.Element => {
 
   const handleSubmit = (event: SyntheticEvent): void => {
     event.preventDefault();
-    const updateData: { name: string; email: string; password?: string } = {
+
+    const updateData: Partial<TRegisterData> = {
       name: formValue.name,
       email: formValue.email,
     };
+
     if (formValue.password) updateData.password = formValue.password;
 
     void dispatch(updateUser(updateData))

@@ -2,12 +2,7 @@ import { getFeedsApi } from '@api';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import type { RootState } from '../store';
-import type { TOrdersData } from '@utils-types';
-
-type TFeedState = TOrdersData & {
-  isLoading: boolean;
-  error: string | null;
-};
+import type { TFeedState, TOrdersData } from '@utils-types';
 
 const initialState: TFeedState = {
   orders: [],

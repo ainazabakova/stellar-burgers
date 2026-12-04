@@ -10,16 +10,23 @@ import {
   Register,
   ResetPassword,
 } from '@pages';
+import {
+  selectIngredients,
+  selectIngredientsError,
+  selectIngredientsLoading,
+} from '@selectors';
+import { Preloader } from '@ui';
 import { useEffect } from 'react';
 import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { fetchIngredients } from '@services/slices/ingredientsSlice';
 import { checkUserAuth } from '@services/slices/userSlice';
-import { useDispatch } from '@services/store';
+import { useDispatch, useSelector } from '@services/store';
 
 import { ProtectedRoute } from '../protected-route/protected-route';
 
 import type { TLocationState } from '../../utils/types';
+import type { AppContentProps } from './type';
 
 import '../../index.css';
 
@@ -68,25 +75,56 @@ const OrderModal = ({ profile = false }: { profile?: boolean }): React.JSX.Eleme
   );
 };
 
-const App = (): React.JSX.Element => {
-  const dispatch = useDispatch();
+const IngredientPage = (): React.JSX.Element => (
+  <main className={styles.detailPageWrap}>
+    <h1 className={`text text_type_main-large mb-5 ${styles.detailHeader}`}>
+      Детали ингредиента
+    </h1>
+    <IngredientDetails />
+  </main>
+);
+
+const OrderPage = (): React.JSX.Element => {
+  const { number } = useParams();
+
+  return (
+    <main className={styles.detailPageWrap}>
+      <h1 className={`text text_type_main-large mb-5 ${styles.detailHeader}`}>
+        Заказ №{number}
+      </h1>
+      <OrderInfo />
+    </main>
+  );
+};
+
+const AppContent = ({
+  ingredients,
+  isLoading,
+  error,
+}: AppContentProps): React.JSX.Element => {
   const location = useLocation();
   const locationState = location.state as TLocationState | null;
   const background = locationState?.background;
 
-  useEffect(() => {
-    void dispatch(fetchIngredients());
-    void dispatch(checkUserAuth());
-  }, [dispatch]);
+  if (isLoading) {
+    return <Preloader />;
+  }
+
+  if (error) {
+    return <p className={styles.message}>Не удалось загрузить ингредиенты</p>;
+  }
+
+  if (ingredients.length === 0) {
+    return <p className={styles.message}>Нет ингредиентов</p>;
+  }
 
   return (
-    <div className={styles.app}>
-      <AppHeader />
+    <>
       <Routes location={background ?? location}>
         <Route path="/" element={<ConstructorPage />} />
         <Route path="/feed" element={<Feed />} />
-        <Route path="/feed/:number" element={<OrderModal />} />
-        <Route path="/ingredients/:id" element={<IngredientModal />} />
+        <Route path="/feed/:number" element={<OrderPage />} />
+        <Route path="/ingredients/:id" element={<IngredientPage />} />
         <Route
           path="/login"
           element={
@@ -139,7 +177,7 @@ const App = (): React.JSX.Element => {
           path="/profile/orders/:number"
           element={
             <ProtectedRoute>
-              <OrderModal profile />
+              <OrderPage />
             </ProtectedRoute>
           }
         />
@@ -160,6 +198,25 @@ const App = (): React.JSX.Element => {
           />
         </Routes>
       )}
+    </>
+  );
+};
+
+const App = (): React.JSX.Element => {
+  const dispatch = useDispatch();
+  const ingredients = useSelector(selectIngredients);
+  const isLoading = useSelector(selectIngredientsLoading);
+  const error = useSelector(selectIngredientsError);
+
+  useEffect(() => {
+    void dispatch(fetchIngredients());
+    void dispatch(checkUserAuth());
+  }, [dispatch]);
+
+  return (
+    <div className={styles.app}>
+      <AppHeader />
+      <AppContent ingredients={ingredients} isLoading={isLoading} error={error} />
     </div>
   );
 };
