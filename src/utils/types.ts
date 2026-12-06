@@ -1,3 +1,4 @@
+import type { Location } from 'react-router-dom';
 export type TIngredient = {
   _id: string;
   name: string;
@@ -49,5 +50,10 @@ export type TFeedState = {
   total: number;
   totalToday: number;
   isLoading: boolean;
-  error: unknown;
+  error: string | null;
+};
+
+export type TLocationState = {
+  background?: Location;
+  from?: Location;
 };
