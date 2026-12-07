@@ -40,6 +40,12 @@ const mockFilling: TIngredient = {
   image_mobile: 'main-mobile.png',
 };
 
+const mockFillingThird: TIngredient = {
+  ...mockFilling,
+  _id: 'main-3',
+  name: 'Сыр с плесенью',
+};
+
 const initialState: TConstructorState = {
   bun: null,
   ingredients: [],
@@ -50,6 +56,7 @@ const filledState: TConstructorState = {
   ingredients: [
     { ...mockFilling, id: 'filling-1' },
     { ...mockFilling, _id: 'main-2', id: 'filling-2' },
+    { ...mockFillingThird, id: 'filling-3' },
   ] as TConstructorIngredient[],
 };
 
@@ -77,16 +84,26 @@ describe('constructorSlice reducer', () => {
   it('удаляет начинку по id при вызове removeIngredient', () => {
     const result = constructorReducer(filledState, removeIngredient('filling-1'));
 
-    expect(result.ingredients).toHaveLength(1);
-    expect(result.ingredients[0].id).toBe('filling-2');
+    expect(result.ingredients).toHaveLength(2);
+    expect(result.ingredients.map((ingredient) => ingredient.id)).toEqual([
+      'filling-2',
+      'filling-3',
+    ]);
   });
 
-  it('перемещает начинку при вызове moveIngredient', () => {
-    const result = constructorReducer(filledState, moveIngredient({ from: 0, to: 1 }));
+  it('перемещает начинку и сохраняет полный порядок ингредиентов', () => {
+    const result = constructorReducer(filledState, moveIngredient({ from: 0, to: 2 }));
 
     expect(result.ingredients.map((ingredient) => ingredient.id)).toEqual([
       'filling-2',
+      'filling-3',
       'filling-1',
+    ]);
+
+    expect(result.ingredients.map((ingredient) => ingredient.name)).toEqual([
+      'Мясо бессмертных моллюсков Protostomia',
+      'Сыр с плесенью',
+      'Мясо бессмертных моллюсков Protostomia',
     ]);
   });
 

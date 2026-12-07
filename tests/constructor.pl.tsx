@@ -29,10 +29,14 @@ test.describe('Конструктор бургера', () => {
 
     await expect(page.getByRole('heading', { name: 'Соберите бургер' })).toBeVisible();
 
-    const addButtons = page.getByRole('button', { name: 'Добавить' });
+    const bunCard = page
+      .getByRole('listitem')
+      .filter({ hasText: 'Краторная булка N-200i' });
 
-    await addButtons.nth(0).click();
-    await addButtons.nth(1).click();
+    const fillingCard = page.getByRole('listitem').filter({ hasText: 'Соус Spicy-X' });
+
+    await bunCard.getByRole('button', { name: 'Добавить' }).click();
+    await fillingCard.getByRole('button', { name: 'Добавить' }).click();
 
     await expect(
       page.getByText('Краторная булка N-200i (верх)', { exact: true })
@@ -58,41 +62,51 @@ test.describe('Конструктор бургера', () => {
 
     await page.getByRole('link').filter({ hasText: 'Краторная булка N-200i' }).click();
 
-    const modalTitle = page.getByRole('heading', {
-      name: 'Детали ингредиента',
-    });
-
-    await expect(modalTitle).toBeVisible();
+    const modal = page.locator('#modals');
 
     await expect(
-      page.getByRole('heading', { name: 'Краторная булка N-200i' })
+      modal.getByRole('heading', { name: 'Детали ингредиента' })
     ).toBeVisible();
 
-    await expect(page.getByText('420', { exact: true })).toBeVisible();
+    await expect(
+      modal.getByRole('heading', { name: 'Краторная булка N-200i' })
+    ).toBeVisible();
 
-    await page.getByRole('button', { name: 'Закрыть' }).click();
+    await expect(modal.getByText('420', { exact: true })).toBeVisible();
 
-    await expect(modalTitle).toBeHidden();
+    await modal.getByRole('button', { name: 'Закрыть' }).click();
+
+    await expect(
+      modal.getByRole('heading', { name: 'Детали ингредиента' })
+    ).toBeHidden();
   });
 
-  test('закрывает модальное окно ингредиента по клику на оверлей', async ({ page }) => {
+  test('закрывает модальное окно другого ингредиента по клику на оверлей', async ({
+    page,
+  }) => {
     await page.goto('/');
 
     await expect(page.getByRole('heading', { name: 'Соберите бургер' })).toBeVisible();
 
-    await page.getByRole('link').filter({ hasText: 'Краторная булка N-200i' }).click();
+    await page.getByRole('link').filter({ hasText: 'Соус Spicy-X' }).click();
 
-    const modalTitle = page.getByRole('heading', {
-      name: 'Детали ингредиента',
-    });
+    const modal = page.locator('#modals');
 
-    await expect(modalTitle).toBeVisible();
+    await expect(
+      modal.getByRole('heading', { name: 'Детали ингредиента' })
+    ).toBeVisible();
 
-    await page
+    await expect(modal.getByRole('heading', { name: 'Соус Spicy-X' })).toBeVisible();
+
+    await expect(modal.getByText('300', { exact: true })).toBeVisible();
+
+    await modal
       .locator('[class*="modal-overlay__overlay"]')
       .click({ position: { x: 2, y: 2 } });
 
-    await expect(modalTitle).toBeHidden();
+    await expect(
+      modal.getByRole('heading', { name: 'Детали ингредиента' })
+    ).toBeHidden();
   });
 
   test('создаёт заказ, отображает его номер и очищает конструктор', async ({
@@ -115,10 +129,14 @@ test.describe('Конструктор бургера', () => {
 
     await expect(page.getByRole('heading', { name: 'Соберите бургер' })).toBeVisible();
 
-    const addButtons = page.getByRole('button', { name: 'Добавить' });
+    const bunCard = page
+      .getByRole('listitem')
+      .filter({ hasText: 'Краторная булка N-200i' });
 
-    await addButtons.nth(0).click();
-    await addButtons.nth(1).click();
+    const fillingCard = page.getByRole('listitem').filter({ hasText: 'Соус Spicy-X' });
+
+    await bunCard.getByRole('button', { name: 'Добавить' }).click();
+    await fillingCard.getByRole('button', { name: 'Добавить' }).click();
 
     await expect(
       page.getByText('Краторная булка N-200i (верх)', { exact: true })
